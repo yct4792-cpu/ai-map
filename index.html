@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>AI Map</title>
+<meta name="claude:search" content="A plain-language map of five AI services: ChatGPT, Gemini, Grok, DeepSeek and Claude. A menu switches company, one view compares them side by side, and a job guide suggests which to use for which task. Light, phone-friendly, with diagrams and timelines.">
+<meta name="theme-color" content="#ffffff">
+<style>
+:root{--ink:#161d29;--soft:#5b6676;--line:#e4e8ef;--bg:#f4f6fa;--card:#fff;--a:#0f7a5a;--a-bg:#e7f5ef;--a-line:#bfe3d4}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;color-scheme:light}
+.wrap{max-width:720px;margin:0 auto}
+header{background:var(--card);padding:calc(14px + env(safe-area-inset-top)) 16px 6px}
+h1{font-size:24px;letter-spacing:-.02em;margin:0;line-height:1.2}
+header p{margin:3px 0 0;color:var(--soft);font-size:13px}
+nav{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line);padding:8px 12px 10px}
+.seg{display:flex;gap:4px;background:var(--bg);border-radius:14px;padding:4px;max-width:696px;margin:0 auto}
+.seg button{flex:1;min-width:0;border:0;background:none;border-radius:11px;padding:9px 4px;font-family:inherit;font-size:14px;font-weight:700;color:var(--soft);cursor:pointer}
+.seg button[aria-selected="true"]{background:var(--card);color:var(--ink);box-shadow:0 1px 4px rgba(20,30,50,.14)}
+main{padding:14px 14px calc(120px + env(safe-area-inset-bottom))}
+label.pick{display:block;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--soft);margin:0 0 6px}
+.select{position:relative}
+.select::after{content:"";position:absolute;right:18px;top:50%;width:9px;height:9px;border-right:3px solid var(--a);border-bottom:3px solid var(--a);transform:translateY(-75%) rotate(45deg);pointer-events:none}
+select{width:100%;-webkit-appearance:none;appearance:none;background:var(--card);border:2px solid var(--a);border-radius:16px;padding:14px 44px 14px 16px;font-family:inherit;font-size:18px;font-weight:800;color:var(--ink);cursor:pointer}
+.hero{background:var(--a-bg);border:1px solid var(--a-line);border-radius:20px;padding:18px;margin-top:12px}
+.hero h2{margin:0;font-size:28px;letter-spacing:-.02em;line-height:1.15}
+.hero .by{font-size:13px;font-weight:700;color:var(--a)}
+.hero p{margin:8px 0 12px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.stat{background:var(--card);border-radius:12px;padding:9px 8px}
+.stat small{display:block;font-size:11px;color:var(--soft);line-height:1.3}
+.stat b{display:block;font-size:14px;line-height:1.3;margin-top:2px}
+.jump{display:flex;gap:8px;overflow-x:auto;padding:12px 0 2px;-webkit-overflow-scrolling:touch}
+.jump button{flex:none;border:1px solid var(--line);background:var(--card);border-radius:99px;padding:8px 14px;font-family:inherit;font-size:13px;font-weight:700;color:var(--ink);cursor:pointer}
+h3.sec{display:flex;align-items:center;gap:10px;font-size:20px;margin:28px 0 10px;letter-spacing:-.01em;scroll-margin-top:72px}
+h3.sec i{font-style:normal;display:inline-flex;align-items:center;justify-content:center;flex:none;width:28px;height:28px;border-radius:9px;background:var(--a);color:#fff;font-size:14px}
+h4{margin:18px 0 8px;font-size:15px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:10px 0}
+.card p{margin:6px 0}
+.small{font-size:13px;color:var(--soft)}
+.warn{background:#fff7e6;border-color:#f2dcae}
+.warn b.t{display:block;margin-bottom:2px}
+.node{border:1.5px solid var(--line);background:var(--card);border-radius:14px;padding:11px;text-align:center}
+.node small{display:block;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.07em;color:var(--a)}
+.node b{display:block;font-size:16px}
+.node span{display:block;font-size:13px;color:var(--soft);line-height:1.4}
+.link{width:2px;height:20px;background:var(--a);margin:0 auto;opacity:.55}
+.doors{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.doors .node{padding:9px 5px}.doors .node b{font-size:14px;line-height:1.3}.doors .node span{font-size:12px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:6px}
+.chip{background:var(--a-bg);border:1px solid var(--a-line);border-radius:99px;padding:3px 10px;font-size:12.5px;font-weight:700}
+.name{display:flex;gap:6px;text-align:center}
+.name div{flex:1;min-width:0;border-radius:14px;padding:10px 4px;border:1px solid var(--line);background:var(--card)}
+.name div:last-child{background:var(--a-bg);border-color:var(--a-line)}
+.name b{display:block;font-size:18px}
+.name span{font-size:12px;color:var(--soft);display:block;line-height:1.35}
+.model{position:relative;background:var(--card);border:1px solid var(--line);border-left:7px solid var(--a);border-radius:14px;padding:12px 14px;margin:8px 0}
+.model .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.model b{font-size:16px}
+.dots{display:flex;gap:3px;flex:none}
+.dots u{width:9px;height:9px;border-radius:50%;background:var(--line);text-decoration:none}
+.dots u.f{background:var(--a)}
+.model p{margin:4px 0;font-size:14.5px}
+.model em{font-style:normal;font-size:12.5px;color:var(--soft);display:block}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px}
+.tile b{display:block;font-size:14.5px;line-height:1.3}
+.tile span{display:block;font-size:13px;color:var(--soft);line-height:1.4;margin-top:3px}
+.grp{display:flex;align-items:center;gap:8px;margin:18px 0 8px;font-weight:800;font-size:13px;text-transform:uppercase;letter-spacing:.07em;color:var(--a)}
+.grp::after{content:"";flex:1;height:1px;background:var(--a-line)}
+.plan{display:flex;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin:8px 0}
+.plan .p{flex:none;width:78px}
+.plan .p b{display:block;font-size:20px;line-height:1.2;color:var(--a)}
+.plan .p small{font-size:11px;color:var(--soft);display:block}
+.plan div.d{min-width:0;font-size:14px}
+.plan div.d strong{display:block;font-size:15px}
+ol.line{list-style:none;margin:8px 0;padding:0 0 0 12px;border-left:3px solid var(--a-line)}
+ol.line li{position:relative;padding:0 0 14px 12px}
+ol.line li::before{content:"";position:absolute;left:-20px;top:5px;width:13px;height:13px;border-radius:50%;background:var(--a);border:3px solid var(--bg)}
+ol.line time{display:block;font-size:12px;color:var(--a);font-weight:800}
+.ver{display:grid;grid-template-columns:50px repeat(5,minmax(0,1fr));gap:4px;text-align:center;font-size:12px}
+.ver>div{border-radius:8px;padding:7px 1px;background:var(--bg);border:1px solid var(--line);color:var(--soft)}
+.ver>.h{background:none;border:0;font-weight:800;color:var(--ink)}
+.ver>.r{background:none;border:0;font-weight:800;color:var(--ink);text-align:left;padding-left:0}
+.ver>.y{background:var(--a-bg);border-color:var(--a-line);color:var(--ink)}
+.ver>.now{background:var(--a);border-color:var(--a);color:#fff;font-weight:800}
+details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:10px 0}
+summary{cursor:pointer;font-weight:800;font-size:14.5px}
+details ul{padding-left:18px;margin:8px 0 0}details li{margin:5px 0;font-size:14px}
+a{color:#1a56c4;overflow-wrap:anywhere}
+.row{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--line)}
+.row:first-of-type{border-top:0}
+.who{flex:none;width:84px;border:0;border-radius:8px;padding:4px 2px;font-family:inherit;font-size:12px;font-weight:800;color:#fff;cursor:pointer;text-align:center}
+.row div{min-width:0;font-size:14.5px}
+.card h5{margin:0 0 4px;font-size:16px}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.filters button{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:8px 13px;font-family:inherit;font-size:13px;font-weight:700;color:var(--ink);cursor:pointer}
+.filters button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+.job h5{margin:0 0 8px;font-size:16.5px;line-height:1.3}
+.job .first{display:flex;gap:10px;align-items:flex-start}
+.job .why{font-size:13.5px;color:var(--soft);margin:8px 0 0}
+.job .also{font-size:13.5px;margin:6px 0 0}
+.tag{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.07em;color:var(--soft);display:block;margin-bottom:4px}
+.steps{counter-reset:s;list-style:none;padding:0;margin:8px 0 0}
+.steps li{counter-increment:s;display:flex;gap:10px;margin:8px 0;font-size:14.5px}
+.steps li::before{content:counter(s);flex:none;width:24px;height:24px;border-radius:50%;background:var(--ink);color:#fff;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center}
+
+.win{display:flex;box-sizing:border-box;align-items:center;gap:8px;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:10px 0;font-family:inherit;color:var(--ink);cursor:pointer}
+.win .wt{flex:1;min-width:0}
+.win .wt span{display:block;font-size:14.5px;font-weight:700}
+.win small{display:block;font-size:12px;color:var(--soft)}
+.win b{flex:none;width:108px;color:#fff;border-radius:8px;font-size:11.5px;text-align:center;padding:5px 3px;line-height:1.25}
+.win b.none{background:var(--bg);color:var(--soft);border:1px solid var(--line)}
+.card[id^="sc"]{scroll-margin-top:72px}
+.grow{flex:1;min-width:0}
+.track{height:10px;background:var(--bg);border-radius:6px;overflow:hidden;margin:3px 0 2px}
+.track i{display:block;height:100%;border-radius:6px}
+.val{display:block;font-size:13.5px;font-weight:700}
+.val em{font-style:normal;font-weight:400;color:var(--soft)}
+.graph{padding:8px 4px}
+.graph g.n{cursor:pointer}
+.lk{padding:8px 0;border-top:1px solid var(--line)}.lk:first-child{border-top:0}
+.lk b{display:flex;align-items:center;gap:7px;font-size:14.5px}
+.lk b i{width:9px;height:9px;border-radius:50%;flex:none}
+.lk span{display:block;font-size:13.5px;color:var(--soft)}
+.nest{border:2px solid #c9d3e3;border-radius:16px;padding:10px;background:#fff;margin-top:8px}
+.nest>b{display:block;font-size:15px}.nest>span{display:block;font-size:13px;color:var(--soft);line-height:1.35}
+.n2{background:#f3f6fc}.n3{background:#e9effa}.n4{background:#dde7f8;border-color:#8fa8d8}
+.eq{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0;font-size:13.5px}
+.eq span,.eq strong{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px 10px}
+.eq strong{background:var(--ink);color:#fff;border-color:var(--ink)}.eq i{font-style:normal;color:var(--soft)}
+.road{list-style:none;padding:0;margin:8px 0;counter-reset:r}
+.road li{position:relative;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin:0 0 16px}
+.road li:not(:last-child)::after{content:"";position:absolute;left:50%;top:100%;width:2px;height:16px;background:#9aa8bd}
+.road b{display:block;font-size:15px}.road span{display:block;font-size:13px;color:var(--soft)}
+.road li.here{border:2px solid var(--ink)}
+.road li.goal{border:2px dashed #9aa8bd;background:transparent}
+.road em{position:absolute;right:10px;top:-10px;background:var(--ink);color:#fff;border-radius:99px;font-style:normal;font-size:11px;font-weight:800;padding:2px 9px}
+@media(max-width:360px){.seg button{font-size:12.5px}.tiles{grid-template-columns:1fr}.stats{grid-template-columns:1fr}}
+</style>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="AI Map">
+<meta name="robots" content="noindex">
+</head>
+<body>
+<header><div class="wrap">
+<h1>AI Map</h1>
+<p>ChatGPT, Gemini, Grok, DeepSeek, Claude. Checked 26 December 2026.</p>
+</div></header>
+<nav><div class="seg" role="tablist">
+<button role="tab" data-v="explore">Explore</button>
+<button role="tab" data-v="compare">Compare</button>
+<button role="tab" data-v="scores">Best at</button>
+<button role="tab" data-v="map">Map</button>
+<button role="tab" data-v="jobs">My job</button>
+</div></nav>
+<main class="wrap" id="main"><noscript>This page needs JavaScript.</noscript></main>
+<script>
+var ORDER=["chatgpt","gemini","grok","deepseek","claude"];
+var C={
+chatgpt:{app:"ChatGPT",co:"OpenAI",color:"#0f7a5a",bg:"#e7f5ef",line:"#bfe3d4",
+ one:"The widest set of tools in one app: chat, research, pictures, voice, coding and agents.",
+ stats:[["Strongest model","GPT-6.3 Astra"],["Free to use","Yes"],["Paid starts at","$8 (Go)"]],
+ warn:["The number is the age, the word is the size","GPT-6.2 Sol and GPT-6.3 Astra are different sizes. Also, \"Pro\" means three things: the ChatGPT Pro plan, the GPT-6 Pro model, and the highest thinking level on the Pro plan."],
+ doors:[["ChatGPT","App and website"],["Codex","For coding"],["API","For developers"]],
+ name:[["GPT","family"],["6.2","version"],["Sol","size"]],
+ models:[
+  ["GPT-6.3 Astra",4,"Hard, long projects: code across many files, several reports, audio and video files. Paid plans only.","$8 in / $40 out"],
+  ["GPT-6.2 Sol",3,"Everyday work and tasks with several steps.","$2 in / $10 out"],
+  ["GPT-6.1 Terra",2,"Fast general work: summaries, screenshots, natural writing.","$1 in / $5 out"],
+  ["GPT-6 Luna",1,"Quickest and cheapest. The default for Free and Go.","$0.10 in / $0.50 out"]],
+ special:[["GPT-Image-2.6","Pictures"],["GPT-Live-1.2","Voice talk"],["GPT-Transcribe","Speech to text"],["GPT-6.2 Cyber","Security, by application"],["Rosalind","Life sciences, approved groups"],["GPT-Ada","Research, selected few"],["gpt-oss","Free to download and run"]],
+ tools:{"Ask and talk":[["Search","Current facts from the web"],["Deep research","Reads many sources, writes a report"],["Voice","Talk; camera or screen sharing on Plus and Pro phones"],["Health and Finances","Lab results and tax questions; several are US only"]],
+  "Create":[["Images","Make and edit pictures and GIFs"],["Sound","Effects, music, speech (paid)"],["Space","Pages and slides (Plus and up)"],["Sites","Ask for a website"]],
+  "Get work done":[["Work tools","Makes files and uses a browser (Plus and up)"],["dots","Assistant that keeps working between chats"],["Scheduled tasks","Do this every morning"],["Codex","Coding agent"]],
+  "Make it yours":[["Memory","Remembers you between chats"],["Projects","One folder per subject"],["GPTs","Custom versions for one job"],["Plugins","Connect Gmail, Slack and more"]]},
+ gone:"Sora video app closed (26 Apr 2026). Atlas browser closed (9 Aug 2026). Agent mode, old Voice and DALL-E were replaced.",
+ plans:[["$0","Free","GPT-6 Luna with a Think button. Limits on images and files."],["$8","Go","Higher limits than Free, longer memory."],["$20","Plus","Sol and Astra, thinking levels, dots, Codex."],["$100+","Pro ($100, $200, $500)","Much more use each week."],["$25","Business, per person","$20 if yearly. Premium seat $125 ($100 yearly)."]],
+ history:[["Jun 2018","GPT-1: first try"],["Feb 2019","GPT-2: writes paragraphs that hang together"],["May 2020","GPT-3: learns from a few examples"],["Nov 2022","ChatGPT launches on GPT-3.5"],["Mar 2023","GPT-4: much smarter"],["May 2024","GPT-4o: text, pictures and sound"],["Sep 2024","o1: thinks before answering"],["Feb 2025","Deep research"],["Aug 2025","GPT-5: fast and deep in one system"],["Feb to Apr 2026","GPT-5.3, 5.4, 5.5"],["Jul 2026","GPT-5.6 Sol, Terra, Luna and ChatGPT Work: agents arrive"],["Sep 2026","GPT-6 Astra, Sol, Luna; GPT-6.1 Sol; dots"],["Oct to Nov 2026","GPT-6.1 Terra, then GPT-6.2"],["Dec 2026","GPT-6.3 Astra; Chat and Work merge"]],
+ sources:[["OpenAI Help: choosing a model","https://help.openai.com/en/articles/20001354-choosing-a-model-in-chatgpt"],["OpenAI Help: model release notes","https://help.openai.com/en/articles/9624314-model-release-notes"],["OpenAI Help: ChatGPT release notes","https://help.openai.com/en/articles/6825453-chatgpt-release-notes"],["OpenAI developers: models and prices","https://developers.openai.com/api/docs/models"],["OpenAI Help: Plus","https://help.openai.com/en/articles/6950777-what-is-chatgpt-plus"],["OpenAI Help: Pro tiers","https://help.openai.com/en/articles/9793128-about-chatgpt-pro-tiers"],["OpenAI Help: Business","https://help.openai.com/en/articles/8792828-chatgpt-business-overview"],["OpenAI: ChatGPT Go","https://openai.com/index/introducing-chatgpt-go/"],["Fortune: 2026 model list","https://fortune.com/2026/12/21/openai-debuts-gpt-6-2-cyber-and-gpt-ada-bringing-its-model-release-count-to-over-50-for-the-year/"],["Wikipedia: OpenAI products","https://en.wikipedia.org/wiki/GPT_(OpenAI_model)"]]},
+
+gemini:{app:"Gemini",co:"Google",color:"#1d5bd6",bg:"#e9f0fd",line:"#c6d7f8",
+ one:"Google's assistant. Its strength is being built into Gmail, Docs, Search and Android.",
+ stats:[["Strongest model","Gemini 4 Carbon"],["Free to use","Yes"],["Paid starts at","$4.99 (Plus)"]],
+ warn:["The names do not follow the periodic table","Carbon is the strongest and Helium is the lightest, but Neon and Argon are not stronger than Carbon. Go by the order below."],
+ doors:[["Gemini app","Web, phone, Mac, Windows"],["Antigravity","For coding"],["Gemini API","For developers"]],
+ name:[["Gemini","family"],["4","generation"],["Carbon","which one"]],
+ models:[
+  ["Gemini 4 Carbon",5,"The hardest work: long coding, science, security. In the app on Ultra.","$4 in / $20 out"],
+  ["Gemini 4 Argon",4,"Main model for complex real work: code, finance, legal, science. Pro and Ultra.","$4 in / $20 out"],
+  ["Gemini 4 Neon",3,"Coding and analysis, a step lighter. Pro and Ultra.","$3 in / $15 out"],
+  ["Gemini 4 Hydrogen",2,"Fast everyday tasks and coding. Free users get it when it fits.","$1.50 in / $7.50 out"],
+  ["Gemini Helium",1,"Newest quick model for high-volume jobs. All users.","$1.50 in / $7.50 out"]],
+ special:[["Nano Banana 3","Pictures"],["Omni","Video"],["Lyria 3.5","Music"],["3.8 Live","Voice talk"],["3.5 Transcribe","Speech to text"],["3.8 TTS","Text to speech"],["Embedding 2","Search your own data"]],
+ tools:{"Ask and talk":[["Gemini Live","Talk out loud"],["Deep Research","A report from many sources"],["AI Mode in Search","Gemini inside Google Search"],["Gmail and Docs","Help inside Google Workspace"]],
+  "Create":[["Canvas","Write and build side by side"],["Images","Nano Banana pictures"],["Video and Flow","From the Plus plan"],["Gemini Notebook","Study your own files (was NotebookLM)"]],
+  "Get work done":[["Gemini agent","One ongoing assistant, typed or spoken"],["Tasks","Errands; free in some countries"],["Spark","Agent for Ultra, some countries"],["Antigravity","Coding agent"]],
+  "Make it yours":[["Customize","Set behaviour, connect 40+ apps"],["Skills","Reusable instructions (replacing Gems)"],["Computer use","Acts on your Mac; limited countries"]]},
+ gone:"Bard is now called Gemini (2024). NotebookLM is now Gemini Notebook (2026).",
+ plans:[["$0","Free","Hydrogen and Helium, pictures, Deep Research, Live, Canvas, 15 GB."],["$4.99","AI Plus","Twice the use, video, 400 GB."],["$19.99","AI Pro","Argon and Neon, 4x use, 5 TB."],["$99.99+","AI Ultra ($99.99 or $199.99)","Carbon, the most use, 20 TB or more."],["$14+","Workspace, per person","Gemini inside company Gmail and Docs."]],
+ history:[["Mar 2023","Bard opens"],["Dec 2023","Gemini 1.0 announced"],["Feb 2024","Bard renamed Gemini; 1.5 reads very long files"],["Aug 2024","Gemini Live voice"],["Dec 2024","Gemini 2.0"],["Mar 2025","2.5 Pro: thinks before answering"],["Nov 2025","Gemini 3"],["Feb to Jul 2026","3.1, 3.5, 3.6; Omni video; Spark agent"],["Oct 2026","Gemini 4 Argon"],["Nov 2026","Carbon, Hydrogen, Neon"],["Dec 2026","Helium, Nano Banana 3, Gemini agent"]],
+ sources:[["Google: Gemini plans","https://gemini.google/subscriptions/"],["Google: Gemini app release notes","https://gemini.google/release-notes/"],["Google: Gemini API models","https://ai.google.dev/gemini-api/docs/models"],["Google: API prices","https://aistudio.google.com/docs/pricing"],["Google: Gemini 4 Argon","https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-argon/"],["Google: Gemini 4 Carbon","https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-4-carbon-now-available/"],["Google: Gemini 4 Neon","https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-neon/"],["Google: Gemini 4 Hydrogen","https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-hydrogen/"],["Google: Gemini Helium","https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-helium/"],["Google: Gemini Notebook","https://blog.google/innovation-and-ai/products/gemini-notebook/notebooklm-gemini-notebook/"],["Wikipedia: Google Gemini","https://en.wikipedia.org/wiki/Google_Gemini"]]},
+
+grok:{app:"Grok",co:"xAI (part of SpaceX, now called SpaceXAI)",color:"#2b3240",bg:"#eceef2",line:"#d0d5de",
+ one:"The simplest line-up: one main model. It is built into X and can draw on what people post there.",
+ stats:[["Main model","Grok 4.7"],["Free to use","Yes"],["Paid starts at","$8 (Plus)"]],
+ warn:["Good to know","Its plans are tied to X (Twitter) perks. Grok has had public controversies over harmful posts and pictures in 2025, so check what it tells you."],
+ doors:[["Grok app","Web, phone, inside X"],["Grok Build","For coding"],["API","For developers"]],
+ name:[["Grok","family"],["4.7","version"]],
+ models:[["Grok 4.7",4,"One model for chat, code and tasks. You can set how hard it thinks.","$2 in / $6 out"]],
+ special:[["Imagine Image 2.0","Pictures"],["Imagine Video 1.5","Video"],["Grok Voice 3.0","Voice talk"],["Transcribe 2.0","Speech to text"]],
+ tools:{"Ask and talk":[["Chat and search","Answers with links to sources"],["Grok in X","Ask about posts and news"],["Voice","Five voices, web and phone"],["Grokipedia","Its AI-written encyclopedia"]],
+  "Create":[["Imagine","Make, edit and animate pictures and video"],["Templates","Ready-made starting points"]],
+  "Get work done":[["Grok Build","Coding agent"],["Grok Bot","Agent with its own cloud computer (Premium and up)"],["Office side panel","Works beside Excel, Word, Outlook"]],
+  "Make it yours":[["Projects","Keep chats on one subject"],["Companions","Animated characters to talk to"]]},
+ gone:"Older versions (Grok 3, 4, 4.1, 4.5, 4.6) have been followed by 4.7.",
+ plans:[["$0","Free","Limited chat and Grok Build."],["$8","Plus","Shared usage, API access, X checkmark."],["$30","Premium","4x Plus use, Grok Bot, latest models, pictures and video."],["$100","Super","15x Plus use, faster at busy times."],["$200","Ultra","50x Plus use, highest limits."]],
+ history:[["Nov 2023","Early Grok for paying X users"],["Mar 2024","Grok-1 released openly; 1.5"],["Aug 2024","Grok-2 with pictures"],["Feb 2025","Grok 3 with a Think mode"],["Jul 2025","Grok 4 and Companions"],["Nov 2025","Grok 4.1"],["Feb 2026","SpaceX buys xAI"],["Mar to Apr 2026","Grok 4.20 and 4.3"],["May 2026","Grok Build coding agent"],["Jul to Aug 2026","Grok 4.5, 4.6, Grok Bot"],["Sep 2026","Grok 4.7"]],
+ sources:[["Grok: plans and prices","https://grok.com/pricing"],["Grok: app features","https://grok.com/product/grok"],["Grok docs: models","https://docs.grok.com/developers/models"],["Grok docs: release notes","https://docs.grok.com/developers/release-notes"],["Wikipedia: Grok","https://en.wikipedia.org/wiki/Grok_(chatbot)"],["Wikipedia: SpaceXAI","https://en.wikipedia.org/wiki/SpaceXAI"]]},
+
+deepseek:{app:"DeepSeek",co:"DeepSeek (China)",color:"#4a46c9",bg:"#eeedfb",line:"#d3d1f4",
+ one:"A free chat app, very cheap for developers, and its models can be downloaded.",
+ stats:[["Newest model","V4.1 Flash"],["Free to use","Yes"],["Paid app plan","None found"]],
+ warn:["Think before you share","Several governments have banned it from official devices. Do not put private or company information into it unless your company allows it."],
+ doors:[["DeepSeek app","Web and phone, free"],["Harness","For coding"],["API","For developers"]],
+ name:[["DeepSeek","family"],["V4","version"],["Pro","size"]],
+ models:[
+  ["DeepSeek V4 Pro",3,"The bigger model, for harder reasoning. Cannot read pictures. Here \"Pro\" is a model, not a paid plan.","$0.66 in / $1.98 out off-peak, double at peak"],
+  ["DeepSeek V4.1 Flash",2,"Newer, faster and cheaper, and it can read pictures.","$0.15 in / $0.60 out off-peak, double at peak"]],
+ special:[["Open weights","Download the models"],["Search API","Web search for developers"],["OCR and speech","Read scans, speech and text"]],
+ extra:"<p class='small'>Peak price hours are weekdays 9 am to 12 noon and 2 pm to 6 pm Malaysia time (Chinese public holidays excluded).</p>",
+ tools:{"Ask and talk":[["Chat","Fast answers, or turn on deep thinking"],["Web search","Current facts"],["Files and pictures","Upload and ask"]],
+  "Get work done":[["DeepSeek Harness","Coding agent"],["API","Plug it into your own app"],["Open weights","Run on your own servers"]]},
+ gone:"The old API names deepseek-chat and deepseek-reasoner were switched off in July 2026.",
+ plans:[["$0","App and web","Free chat. A daily limit was added in Nov 2026."],["Per use","API","You pay per token. No monthly plan found."]],
+ history:[["Nov 2023","First models"],["May 2024","V2: cheap and capable"],["Dec 2024","V3"],["Jan 2025","R1 reasoning model and the app: world attention"],["Aug 2025","V3.1: fast and thinking modes in one"],["Dec 2025","V3.2"],["Apr 2026","V4 Pro and V4 Flash"],["Sep 2026","V4.1 Flash, reads pictures"],["Oct to Dec 2026","Flash updates: coding, computer use, search"]],
+ sources:[["DeepSeek: models and prices","https://api-docs.deepseek.com/quick_start/pricing/"],["DeepSeek: change log","https://api-docs.deepseek.com/updates/"],["DeepSeek: V4.1 Flash, Oct 2026","https://api-docs.deepseek.com/news/news261017/"],["Wikipedia: DeepSeek chatbot","https://en.wikipedia.org/wiki/DeepSeek_(chatbot)"]]},
+
+claude:{app:"Claude",co:"Anthropic",color:"#a8481f",bg:"#fbeee7",line:"#f0d3c2",
+ one:"Known for careful writing, coding, and agents that work on your files.",
+ stats:[["Top public model","Claude Fable 5.2"],["Free to use","Yes"],["Paid starts at","$20 (Pro)"]],
+ warn:["Each size has its own number","Haiku 5.5, Sonnet 5.6, Opus 5.6 and Fable 5.2 are all current. The size word matters more than the number."],
+ doors:[["Claude app","Web, phone, desktop"],["Claude Code","For coding"],["API","For developers"]],
+ name:[["Claude","family"],["Opus","size"],["5.6","version"]],
+ models:[
+  ["Claude Fable 5.2",4,"The most demanding, long-running work. Max and Ultra plans; Pro through extra credits.","$8 in / $40 out"],
+  ["Claude Opus 5.6",3,"Anthropic's pick for most hard work: coding, analysis, design. Paid plans.","$4 in / $20 out"],
+  ["Claude Sonnet 5.6",2,"Balance of speed and brains. The default for free users.","$2 in / $10 out"],
+  ["Claude Haiku 5.5",1,"Fastest, for simple high-volume jobs.","from $0.10 in / $0.50 out"]],
+ special:[["Mythos 5.2","Limited access only"]],
+ extra:"<p class='small'>I found no photo or video generator in Claude. It makes diagrams, pages and designs by writing code.</p>",
+ tools:{"Ask and talk":[["Chat and search","Questions and current facts"],["Research","A report from many sources"],["Voice mode","All plans, phone, web and desktop"]],
+  "Create":[["Artifacts","Pages and small apps"],["Files","Documents, sheets and slides"],["Claude Design","Screens and visual designs"],["3D Builds","3D models (beta)"]],
+  "Get work done":[["Claude Code","Coding agent"],["Cowork","Agent for files and office work"],["Claude Duet","Assistant that runs tasks for you"],["Claude in Chrome","Acts in your browser"]],
+  "Make it yours":[["Projects","One folder per subject"],["Memory","Remembers you"],["Connectors","Link Gmail, Drive and more"]]},
+ gone:"Older versions (Claude 2, 3, 3.5, 4 and others) have been followed by the 5 family.",
+ plans:[["$0","Free","Sonnet and Haiku, search, files, Artifacts, memory."],["$20","Pro","Adds Opus, Claude Code, Research, Chrome. $17 a month if yearly."],["$100","Max","5x Pro use, includes Fable."],["$200","Ultra","10x Pro weekly use."],["$25","Team, per person","$20 if yearly. Premium seat $125 ($100 yearly)."]],
+ history:[["Mar 2023","Claude launches"],["Jul 2023","Claude 2, open to the public"],["Mar 2024","Claude 3: Haiku, Sonnet, Opus"],["Jun 2024","3.5 Sonnet and Artifacts"],["Feb 2025","3.7 Sonnet and Claude Code"],["May 2025","Claude 4"],["Sep to Nov 2025","Claude 4.5"],["Jan 2026","Cowork: agents for office work"],["Jun to Jul 2026","Fable 5, Sonnet 5, Opus 5"],["Sep to Oct 2026","Fable 5.1, then the 5.5 models"],["Nov 2026","Fable 5.2"],["Dec 2026","Opus 5.6 and Sonnet 5.6"]],
+ sources:[["Claude: plans and prices","https://claude.com/pricing"],["Anthropic docs: models","https://platform.claude.com/docs/en/models/overview"],["Anthropic: Opus 5.6 and Sonnet 5.6","https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6"],["Claude Help: voice mode","https://support.claude.com/en/articles/11101966-use-voice-mode"],["Wikipedia: Claude","https://en.wikipedia.org/wiki/Claude_(AI)"]]}
+};
+
+/* same question, five answers: values follow ORDER */
+var COMPARE=[
+ ["The strongest model",["GPT-6.3 Astra","Gemini 4 Carbon","Grok 4.7","V4 Pro","Fable 5.2"]],
+ ["The everyday model",["GPT-6.2 Sol","Gemini 4 Argon or Neon","Grok 4.7","V4.1 Flash","Sonnet 5.6 or Opus 5.6"]],
+ ["The quick, cheap model",["GPT-6 Luna","Helium or Hydrogen","Same Grok 4.7","V4.1 Flash","Haiku 5.5"]],
+ ["Main paid plan",["Plus, $20","AI Pro, $19.99","Premium, $30","None: app is free","Pro, $20"]],
+ ["Coding tool",["Codex","Antigravity","Grok Build","DeepSeek Harness","Claude Code"]],
+ ["Works on its own (agent)",["dots and Work tools","Gemini agent, Tasks, Spark","Grok Bot","Harness, for code","Cowork and Claude Duet"]],
+ ["Report from many sources",["Deep research","Deep Research","Search with sources","Search plus deep thinking","Research"]],
+ ["Your own files on one subject",["Projects","Gemini Notebook","Projects","Upload files to a chat","Projects"]],
+ ["Makes pictures",["Yes, Images","Yes, Nano Banana","Yes, Imagine","Not found","No photo maker found"]],
+ ["Makes video",["Sora closed","Yes, Omni and Flow","Yes, Imagine","Not found","Not found"]],
+ ["Talk by voice",["ChatGPT Voice","Gemini Live","Grok Voice","Not found","Voice mode"]],
+ ["Download and run it yourself",["gpt-oss (separate models)","Not the Gemini models","Only some older versions","Yes, open weights","No"]]
+];
+
+var CATS=["All","Everyday","Study and research","Office work","Create","Code and build"];
+/* [category, job, first pick, company, also good, why] */
+var JOBS=[
+ ["Everyday","A quick question or a short message","Any free app. Use the one you already open.","","All five have a free version.","For small questions the difference is small."],
+ ["Everyday","Practise speaking, or talk while your hands are busy","ChatGPT Voice","chatgpt","Gemini Live, Grok Voice, Claude voice mode","A spoken back-and-forth. On Plus and Pro, ChatGPT can also look through your phone camera."],
+ ["Everyday","What are people saying about this right now?","Grok","grok","ChatGPT or Gemini search for news sites","Grok is built into X. Posts are opinions, so check the facts elsewhere."],
+ ["Study and research","A report that reads many sources","ChatGPT deep research","chatgpt","Gemini Deep Research (also on the free plan), Claude Research","Ask for links, then open the ones that matter."],
+ ["Study and research","Learn from your own PDFs and notes","Gemini Notebook","gemini","Claude or ChatGPT Projects","It answers from the files you give it."],
+ ["Study and research","Company or money research","ChatGPT deep research or Claude Research","","Gemini Deep Research","Gemini bluffed least on one fact test. Still check numbers and dates at the original source."],
+ ["Office work","Emails and documents inside Gmail and Google Docs","Gemini","gemini","Claude or ChatGPT with a Gmail connection","It is already inside those apps."],
+ ["Office work","Long document: write, edit, keep the tone right","Claude","claude","ChatGPT","My judgement, not a test result. For stories, Gemini and ChatGPT lead the votes."],
+ ["Office work","Make slides, a spreadsheet or a file","ChatGPT (Plus) or Claude","","Gemini inside Google Workspace","Say who it is for and give your data. Claude can create files even on the free plan."],
+ ["Office work","A task with many steps that it should finish alone","Claude Duet or Cowork, or ChatGPT dots","","Gemini agent, Grok Bot","Tell it what needs your approval before it acts."],
+ ["Create","A poster or picture","ChatGPT Images","chatgpt","Gemini Nano Banana, Grok Imagine","Give the size, the style and the exact words to appear."],
+ ["Create","A short video","Gemini (AI Plus and up)","gemini","Grok Imagine","ChatGPT's Sora video app has closed."],
+ ["Create","A simple web page or small app without coding","ChatGPT or Claude","","Gemini Canvas","ChatGPT leads people's votes on websites; Claude Artifacts is a quick way to try an idea."],
+ ["Office work","Chinese writing or translation","ChatGPT or Gemini","","Claude or DeepSeek for translation","Those two top the Chinese votes. Read the result yourself before you send it."],
+ ["Code and build","Write or fix real software","Claude Code or Codex","","Antigravity, Grok Build","Let it run the tests, and read the changes before you accept them."],
+ ["Code and build","Cheapest model for your own app","GPT-6 Luna or Claude Haiku 5.5","","DeepSeek V4.1 Flash","List prices start at $0.10 in per 1M tokens. DeepSeek Flash is $0.15 off-peak."],
+ ["Code and build","Run a model on your own machine","gpt-oss-20b (OpenAI)","chatgpt","DeepSeek open weights (the big ones need servers)","Your data stays on your machine."]
+];
+
+/* category scores: rows are [company, model, value, shown] ; value null = no number */
+var SCORES=[
+ {t:"All-round brainpower",m:"One combined score over many hard tests.",win:"claude",sure:"Top three are close",base:0,
+  r:[["claude","Opus 5.6",65],["chatgpt","GPT-6.3 Astra",61.5],["gemini","4 Neon",59],["deepseek","V4.1 Flash",39,"about 38 to 40"],["grok","Grok 4.7",34]],
+  n:"Scores are at each model's maximum thinking, which is slower and costs more.",s:["BenchLeader: Artificial Analysis Intelligence Index","https://www.benchleader.com/benchmarks/aa_intelligence_index_v5"]},
+ {t:"Coding: finishing real tasks",m:"Share of tasks done in a computer terminal.",win:"claude",sure:"Very close with ChatGPT",base:0,
+  r:[["claude","Opus 5.6",70.3,"70%"],["chatgpt","GPT-6.3 Astra",68.2,"68%"],["gemini","4 Carbon",64.5,"65%"],["deepseek","V4.1 Flash",55.6,"56%"],["grok","Grok 4.7",25.8,"26%"]],
+  n:"The test's own error margins overlap for the top ones.",s:["Geotoolbox: Terminal-Bench 4.1","https://geotoolbox.ai/blog/best-ai-model"]},
+ {t:"Building websites and apps",m:"People vote on which result is better, without seeing the name.",win:"chatgpt",sure:"Clear lead",base:1500,
+  r:[["chatgpt","GPT-6.3 Astra",1938],["claude","Opus 5.6",1853],["gemini","4 Neon",1762],["deepseek","V4.1 Flash",1701],["grok","Grok",null,"no score read"]],
+  n:"",s:["BenchLeader: Arena web development, 23 Dec","https://www.benchleader.com/benchmarks/lmarena_webdev"]},
+ {t:"Everyday chat",m:"Which answers people prefer, without seeing the name.",win:"chatgpt",sure:"Small lead",base:1400,
+  r:[["chatgpt","GPT-6.3 Astra",1552],["gemini","4 Carbon",1528],["claude","Claude",null,"behind these two"],["grok","Grok",null,"no score read"],["deepseek","DeepSeek",null,"no score read"]],
+  n:"",s:["Geotoolbox: Arena text, 21 Dec","https://geotoolbox.ai/blog/best-ai-model"]},
+ {t:"Creative writing",m:"People vote on stories and creative text.",win:"",sure:"Tie: Gemini and ChatGPT",base:1400,
+  r:[["gemini","4 Carbon",1546],["chatgpt","GPT-6.3 Astra",1543],["claude","Claude",null,"no score read"],["grok","Grok",null,"no score read"],["deepseek","DeepSeek",null,"no score read"]],
+  n:"Three points apart is no real difference.",s:["Fello AI: Arena creative writing, 21 Dec","https://felloai.com/best-ai-models/"]},
+ {t:"Hard reasoning",m:"Logic and problem solving. 50 is an average model.",win:"chatgpt",sure:"Close",base:50,
+  r:[["chatgpt","GPT-6.3 Astra",86.1],["claude","Opus 5.6",84.5],["gemini","4 Carbon",81.1],["grok","Grok",null,"not in top 10"],["deepseek","DeepSeek",null,"not in top 10"]],
+  n:"",s:["BenchLeader: reasoning, 25 Dec","https://www.benchleader.com/benchmarks/reasoning"]},
+ {t:"Maths",m:"Maths problems. 50 is an average model.",win:"claude",sure:"Very close",base:50,
+  r:[["claude","Opus 5.5",77.2],["chatgpt","GPT-6.3 Astra",75.6],["gemini","Gemini",null,"not in top 10"],["grok","Grok",null,"not in top 10"],["deepseek","DeepSeek",null,"not in top 10"]],
+  n:"",s:["BenchLeader: maths, 25 Dec","https://www.benchleader.com/benchmarks/reasoning"]},
+ {t:"Knows the right answer",m:"Share of hard fact questions answered correctly.",win:"claude",sure:"Clear lead",base:0,
+  r:[["claude","Fable 5.2",79,"79%"],["chatgpt","GPT-6.3 Astra",66,"66%"],["gemini","4 Neon",60,"60%"],["grok","Grok 4.7",46,"46%"],["deepseek","V4 Pro",45,"45%"]],
+  n:"",s:["LLM Leaderboard: AA-Omniscience, 21 Dec","https://llmleaderboard.com/benchmarks/aa-omniscience"]},
+ {t:"Admits it does not know",m:"When it did not know, how often it made something up. Shorter bar is better.",win:"gemini",sure:"Clear lead",base:0,
+  r:[["gemini","4 Carbon",4,"4% bluff"],["grok","Grok 4.7",20,"20% bluff"],["claude","Opus 5.6",31,"31% bluff"],["chatgpt","GPT-6.3 Astra",50,"50% bluff"],["deepseek","V4.1 Flash",60,"60% bluff"]],
+  n:"It depends on the model: Claude Fable 5.2 bluffed 56% of the time.",s:["LLM Leaderboard: AA-Omniscience, 21 Dec","https://llmleaderboard.com/benchmarks/aa-omniscience"]},
+ {t:"Office work",m:"Reports, spreadsheets and multi-step work tasks.",win:"",sure:"Two tests disagree",
+  r:[["claude","",null,"Leads one test (Opus 5.5, ahead of 5.6)"],["gemini","",null,"Leads another (4 Carbon, 84%)"],["chatgpt","",null,"Did not lead either"],["grok","",null,"No score read"],["deepseek","",null,"No score read"]],
+  n:"",s:["Geotoolbox: GDPval-AA and APEX-Agents","https://geotoolbox.ai/blog/best-ai-model"]},
+ {t:"Making pictures",m:"People vote on pictures from the same request.",win:"chatgpt",sure:"Clear lead",base:1000,
+  r:[["chatgpt","Image 2.6",1265],["gemini","Nano Banana 3",1214],["grok","Imagine 2.0",1166],["claude","",null,"no picture model"],["deepseek","",null,"not on the board"]],
+  n:"",s:["Artificial Analysis: text to image","https://artificialanalysis.ai/image/leaderboard/text-to-image"]},
+ {t:"Making video",m:"People vote on short videos.",win:"gemini",sure:"Older data (Aug 2026)",base:900,
+  r:[["gemini","Omni Flash",1245],["grok","Imagine",1069],["chatgpt","",null,"Sora closed"],["claude","",null,"no video model"],["deepseek","",null,"no video model"]],
+  n:"Meta's Muse Video 2, not one of these five, tops newer video boards.",s:["VideoGen: video models","https://videogen.io/best-ai-video-models"]},
+ {t:"Chinese writing and translation",m:"People's votes in Chinese, and a translation test.",win:"",sure:"Depends on the job",
+  r:[["gemini","",null,"Top of Chinese votes"],["chatgpt","",null,"Top of Chinese votes"],["claude","",null,"Top 10; strong translator"],["deepseek","",null,"Strong translator; not in vote top 10"],["grok","",null,"No result read"]],
+  n:"The translation test is from 2025 and used older models.",s:["Whizi: AI for Chinese","https://whizi.io/resources/best-ai-for-chinese/"]},
+ {t:"Lowest price for developers",m:"Cheapest list price per 1 million tokens, in and out.",win:"",sure:"ChatGPT and Claude small models",
+  r:[["chatgpt","",null,"Luna $0.10 / $0.50"],["claude","",null,"Haiku from $0.10 / $0.50"],["deepseek","",null,"Flash $0.15 / $0.60 off-peak"],["gemini","",null,"3.1 Flash-Lite $0.25 / $1.50"],["grok","",null,"Grok 4.7 $2 / $6"]],
+  n:"A cheap token is not always a cheap job: weaker models may need more tries.",s:["Geotoolbox: prices","https://geotoolbox.ai/blog/best-ai-model"]},
+ {t:"Talking by voice",m:"Spoken conversation.",win:"",sure:"No independent test found",
+  r:[["chatgpt","",null,"ChatGPT Voice"],["gemini","",null,"Gemini Live"],["grok","",null,"Grok Voice"],["claude","",null,"Voice mode"],["deepseek","",null,"Not found"]],
+  n:"Try ChatGPT and Gemini yourself and keep the one you like.",s:["Fello AI: voice","https://felloai.com/best-ai-models/"]}
+];
+
+/* relation map: only links that were checked */
+var BACK=["Microsoft","Amazon","Nvidia","SoftBank","AMD","Broadcom","SpaceX","High-Flyer","Huawei"];
+var MID=[["chatgpt","OpenAI","ChatGPT","also in Apple AI"],["gemini","Google","Gemini","Android, Search"],["claude","Anthropic","Claude","Claude Code"],["grok","xAI","Grok","X, Tesla"],["deepseek","DeepSeek","DeepSeek","app, downloads"]];
+var LINKS=[
+ ["Microsoft","chatgpt","Investor since 2019 (about 27% in late 2025) and a main cloud provider."],
+ ["Amazon","chatgpt","Led a 2026 funding round with $50 billion."],
+ ["Nvidia","chatgpt","Invested $30 billion in 2026; supplies chips."],
+ ["SoftBank","chatgpt","Invested $30 billion in 2026."],
+ ["AMD","chatgpt","Large chip supply deal (2025)."],
+ ["Broadcom","chatgpt","Designs a custom chip with OpenAI."],
+ ["Amazon","claude","Investor and main cloud provider."],
+ ["Microsoft","claude","Said it would invest, with Nvidia, up to $15 billion between them (2025)."],
+ ["Nvidia","claude","Investor with Microsoft; chips."],
+ ["AMD","claude","Chip partnership and investment (2026)."],
+ ["SpaceX","grok","Bought xAI in February 2026; now called SpaceXAI."],
+ ["High-Flyer","deepseek","The Chinese hedge fund that owns and funds it."],
+ ["Huawei","deepseek","Huawei chips support V4, and DeepSeek reportedly plans to use many more."],
+ ["gemini","chatgpt","OpenAI rents Google's AI chips (2025). Rivals, and also customer and supplier."],
+ ["gemini","claude","Google invests in Anthropic and supplies up to a million of its chips."],
+ ["grok","claude","Anthropic uses xAI's Colossus 1 data centre (2026)."]
+];
+
+(function(){
+var main=document.getElementById("main");
+var view="explore",co="chatgpt",cat="All",picked="";
+function e(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
+function tint(c){var r=document.documentElement.style;r.setProperty("--a",c.color);r.setProperty("--a-bg",c.bg);r.setProperty("--a-line",c.line)}
+function sec(n,id,t){return '<h3 class="sec" id="'+id+'"><i>'+n+'</i>'+t+'</h3>'}
+
+function chatgptExtra(){
+ var rows=[["Astra",["","y:3 Sep","","y:17 Nov","now:11 Dec"]],["Sol",["y:9 Jul","y:22 Sep","y:29 Sep","now:17 Nov",""]],["Terra",["y:9 Jul","","now:26 Oct","",""]],["Luna",["y:9 Jul","now:22 Sep","","",""]]];
+ var g='<div class="ver"><div class="h"></div><div class="h">5.6</div><div class="h">6</div><div class="h">6.1</div><div class="h">6.2</div><div class="h">6.3</div>';
+ rows.forEach(function(r){g+='<div class="r">'+r[0]+'</div>';r[1].forEach(function(v){var p=v.split(":");g+=v?'<div class="'+p[0]+'">'+p[1]+'</div>':'<div>none</div>'})});
+ g+='</div>';
+ return '<h4>Which version has which size (2026)</h4><div class="card">'+g+'<p class="small">Dark box = newest of that size.</p></div>'
+ +'<h4>The second dial: thinking level</h4><div class="card"><div class="chips" style="justify-content:flex-start;margin:0">'
+ +["Instant","Light","Medium","High","Extra High","Max","Ultra / Pro"].map(function(x){return '<span class="chip">'+x+'</span>'}).join("")
+ +'</div><p class="small">Further right: more time, usually better, and uses your allowance faster. Free and Go have a "Think" button instead.</p></div>';
+}
+
+function explore(){
+ var c=C[co];tint(c);
+ var h='<label class="pick" for="co">Choose an AI</label><div class="select"><select id="co">';
+ ORDER.forEach(function(k){h+='<option value="'+k+'"'+(k===co?" selected":"")+'>'+e(C[k].app)+' \u00b7 '+e(C[k].co.split(" (")[0])+'</option>'});
+ h+='</select></div>';
+ h+='<div class="hero"><div class="by">By '+e(c.co)+'</div><h2>'+e(c.app)+'</h2><p>'+e(c.one)+'</p><div class="stats">';
+ c.stats.forEach(function(s){h+='<div class="stat"><small>'+e(s[0])+'</small><b>'+e(s[1])+'</b></div>'});
+ h+='</div></div><div class="card warn"><b class="t">'+e(c.warn[0])+'</b>'+e(c.warn[1])+'</div>';
+ h+='<div class="jump">'+[["s-link","How it links"],["s-model","Models"],["s-tool","Tools"],["s-price","Prices"],["s-grow","Growth"]].map(function(j){return '<button data-j="'+j[0]+'">'+j[1]+'</button>'}).join("")+'</div>';
+
+ h+=sec(1,"s-link","How it links");
+ h+='<div class="node"><small>Company</small><b>'+e(c.co.split(" (")[0])+'</b></div><div class="link"></div>';
+ h+='<div class="node"><small>Models, the brains</small><div class="chips">'+c.models.map(function(m){return '<span class="chip">'+e(m[0])+'</span>'}).join("")+'</div></div><div class="link"></div>';
+ h+='<div class="doors">'+c.doors.map(function(d){return '<div class="node"><small>Way in</small><b>'+e(d[0])+'</b><span>'+e(d[1])+'</span></div>'}).join("")+'</div><div class="link"></div>';
+ h+='<div class="node"><small>Tools, what it can do</small><span>'+Object.keys(c.tools).map(e).join(" \u00b7 ")+'</span></div>';
+
+ h+=sec(2,"s-model","Which model is which");
+ h+='<div class="name">'+c.name.map(function(n){return '<div><b>'+e(n[0])+'</b><span>'+e(n[1])+'</span></div>'}).join("")+'</div>';
+ h+='<p class="small">More dots = stronger. Prices are what developers pay per 1 million tokens (pieces of words). In the app you pay the monthly plan.</p>';
+ var top=c.models[0][1];
+ c.models.forEach(function(m){var d="";for(var i=1;i<=top;i++)d+='<u'+(i<=m[1]?' class="f"':'')+'></u>';
+  h+='<div class="model"><div class="top"><b>'+e(m[0])+'</b><span class="dots" aria-label="strength '+m[1]+' of '+top+'">'+d+'</span></div><p>'+e(m[2])+'</p><em>'+e(m[3])+'</em></div>'});
+ if(co==="chatgpt")h+=chatgptExtra();
+ h+=(c.extra||"");
+ h+='<h4>Specialist models</h4><div class="tiles">'+c.special.map(function(s){return '<div class="tile"><b>'+e(s[0])+'</b><span>'+e(s[1])+'</span></div>'}).join("")+'</div>';
+
+ h+=sec(3,"s-tool","What you can use");
+ Object.keys(c.tools).forEach(function(g){h+='<div class="grp">'+e(g)+'</div><div class="tiles">'+c.tools[g].map(function(t){return '<div class="tile"><b>'+e(t[0])+'</b><span>'+e(t[1])+'</span></div>'}).join("")+'</div>'});
+ h+='<p class="small">'+e(c.gone)+' What you see depends on your plan and country.</p>';
+
+ h+=sec(4,"s-price","What you pay");
+ c.plans.forEach(function(p){h+='<div class="plan"><div class="p"><b>'+e(p[0])+'</b><small>'+(p[0]==="Per use"?"":"per month")+'</small></div><div class="d"><strong>'+e(p[1])+'</strong>'+e(p[2])+'</div></div>'});
+ h+='<p class="small">US dollar list prices. Ringgit prices were not checked.</p>';
+
+ h+=sec(5,"s-grow","How it grew");
+ h+='<ol class="line">'+c.history.map(function(x){return '<li><time>'+e(x[0])+'</time>'+e(x[1])+'</li>'}).join("")+'</ol>';
+ h+='<details><summary>Sources for '+e(c.app)+'</summary><ul>'+c.sources.map(function(s){return '<li><a href="'+e(s[1])+'" target="_blank" rel="noopener">'+e(s[0])+'</a></li>'}).join("")+'</ul></details>';
+ return h;
+}
+
+function who(k){return '<button class="who" data-co="'+k+'" style="background:'+C[k].color+'">'+C[k].app+'</button>'}
+function compare(){
+ var h='<p>Each card asks one question and gives all five answers. The names differ, but the ideas are the same. Tap a colored name to open it.</p>';
+ COMPARE.forEach(function(q){h+='<div class="card"><h5>'+e(q[0])+'</h5>'+ORDER.map(function(k,i){return '<div class="row">'+who(k)+'<div>'+e(q[1][i])+'</div></div>'}).join("")+'</div>'});
+ h+='<p class="small">"Not found" means the pages I read did not show it. It may still exist.</p>';
+ return h;
+}
+
+function jobs(){
+ var h='<div class="card"><h5>Get a better result from any of them</h5><ol class="steps"><li>Say the goal and who it is for.</li><li>Give it the real file, data or an example.</li><li>Say what the finished result should look like.</li><li>Ask for sources, and check the important facts.</li></ol></div>';
+ h+='<div class="filters">'+CATS.map(function(x){return '<button data-cat="'+x+'" aria-pressed="'+(x===cat)+'">'+x+'</button>'}).join("")+'</div>';
+ JOBS.filter(function(j){return cat==="All"||j[0]===cat}).forEach(function(j){
+  h+='<div class="card job"><span class="tag">'+e(j[0])+'</span><h5>'+e(j[1])+'</h5><div class="first">'+(j[3]?who(j[3]):'')+'<div><b>'+e(j[2])+'</b></div></div><p class="also"><b>Also good:</b> '+e(j[4])+'</p><p class="why">'+e(j[5])+'</p></div>'});
+ h+='<div class="card warn"><b class="t">Before you paste anything</b>Do not put company secrets or private details into any of these apps unless your company allows that tool.</div>';
+ h+='<p class="small">These picks are my judgement from the listed features and prices. I did not test the tools side by side. Claude, which Anthropic makes, wrote this page, so weigh the Claude picks with that in mind.</p>';
+ return h;
+}
+
+function nameOf(k){for(var i=0;i<MID.length;i++)if(MID[i][0]===k)return MID[i][1];return k}
+function scores(){
+ var h='<div class="card"><h5>Who wins what</h5>';
+ SCORES.forEach(function(s,i){h+='<div class="win" role="button" tabindex="0" data-s="'+i+'"><span class="wt"><span>'+e(s.t)+'</span><small>'+e(s.sure)+'</small></span>'+(s.win?'<b style="background:'+C[s.win].color+'">'+C[s.win].app+'</b>':'<b class="none">No single winner</b>')+'</div>'});
+ h+='</div><div class="card warn"><b class="t">Read this before trusting a score</b>Test boards change every week, and one board rarely agrees with another. These are results I read on other sites on 26 December 2026. Claude wrote this page and leads several rows, so open the sources if a choice matters.</div>';
+ SCORES.forEach(function(s,i){
+  var max=0;s.r.forEach(function(r){if(r[2]!==null&&r[2]>max)max=r[2]});
+  h+='<div class="card" id="sc'+i+'"><h5>'+e(s.t)+'</h5><p class="small">'+e(s.m)+'</p>';
+  s.r.forEach(function(r){
+   var bar="";if(r[2]!==null){var w=Math.max(4,Math.round((r[2]-s.base)/(max-s.base)*100));bar='<div class="track"><i style="width:'+w+'%;background:'+C[r[0]].color+'"></i></div>'}
+   var txt=r[3]!==undefined?r[3]:r[2];
+   h+='<div class="row">'+who(r[0])+'<div class="grow">'+bar+'<span class="val">'+(r[1]?'<em>'+e(r[1])+'</em> ':'')+e(txt)+'</span></div></div>'});
+  h+=(s.n?'<p class="small">'+e(s.n)+'</p>':'')+'<p class="small">Source: <a href="'+e(s.s[1])+'" target="_blank" rel="noopener">'+e(s.s[0])+'</a></p></div>';
+ });
+ return h;
+}
+
+function graph(sel){
+ var W=340,midY=function(i){return 30+i*96},backY=function(i){return 22+i*52};
+ var color={};MID.forEach(function(m){color[m[0]]=C[m[0]].color});
+ var mi={};MID.forEach(function(m,i){mi[m[0]]=i});
+ var lines="",nodes="";
+ LINKS.forEach(function(l){
+  var on=!sel||l[0]===sel||l[1]===sel,to=mi[l[1]],c=color[l[1]];
+  var st='fill="none" stroke="'+c+'" stroke-width="'+(sel&&on?3:1.8)+'" opacity="'+(on?(sel?1:.55):.07)+'"';
+  if(mi[l[0]]!==undefined){var a=mi[l[0]],y1=midY(Math.min(a,to))+24,y2=midY(Math.max(a,to))-24;
+   lines+='<path d="M172 '+y1+' L172 '+y2+'" '+st+' stroke-dasharray="6 4"/>';}
+  else{var y=backY(BACK.indexOf(l[0]));lines+='<path d="M90 '+y+' C 112 '+y+', 106 '+midY(to)+', 126 '+midY(to)+'" '+st+'/>';}
+ });
+ function box(x,y,w,h,id,title,sub,fill,ink,dim){return '<g class="n" data-n="'+id+'" opacity="'+(dim?.3:1)+'" tabindex="0" role="button" aria-label="'+title+'"><rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="10" fill="'+fill+'" stroke="'+(fill==="#fff"?"#cfd6e0":fill)+'"/><text x="'+(x+w/2)+'" y="'+(y+(sub?h/2-2:h/2+4))+'" text-anchor="middle" font-size="12" font-weight="700" fill="'+ink+'">'+title+'</text>'+(sub?'<text x="'+(x+w/2)+'" y="'+(y+h/2+13)+'" text-anchor="middle" font-size="9" fill="'+ink+'">'+sub+'</text>':'')+'</g>'}
+ function rel(id){return !sel||id===sel||LINKS.some(function(l){return (l[0]===sel&&l[1]===id)||(l[1]===sel&&l[0]===id)})}
+ BACK.forEach(function(b,i){nodes+=box(2,backY(i)-17,88,34,b,b,"","#fff","#161d29",!rel(b))});
+ MID.forEach(function(m,i){
+  var d=!rel(m[0]);
+  nodes+=box(126,midY(i)-24,92,48,m[0],m[1],"company",color[m[0]],"#fff",d);
+  lines+='<path d="M218 '+midY(i)+' L236 '+midY(i)+'" stroke="'+color[m[0]]+'" stroke-width="2.5" opacity="'+(d?.1:1)+'"/>';
+  nodes+=box(236,midY(i)-24,102,48,m[0],m[2],m[3],"#fff","#161d29",d);
+ });
+ return '<svg viewBox="0 0 '+W+' 470" width="100%" role="img" aria-label="Who is connected to whom">'+lines+nodes+'</svg>';
+}
+function label(id){return C[id]?nameOf(id):id}
+function linkList(sel){
+ var ls=LINKS.filter(function(l){return !sel||l[0]===sel||l[1]===sel});
+ return ls.map(function(l){return '<div class="lk"><b><i style="background:'+C[l[1]].color+'"></i>'+e(label(l[0]))+' &rarr; '+e(label(l[1]))+'</b><span>'+e(l[2])+'</span></div>'}).join("");
+}
+function map(){
+ var h='<h3 class="sec"><i>1</i>Who is connected to whom</h3><p class="small">Tap any box to see only its links. Dashed lines join rivals who also do business.</p>';
+ h+='<div class="card graph">'+graph(picked)+'</div>';
+ h+=(picked?'<div class="filters"><button data-all="1">Show all links</button></div>':'');
+ h+='<div class="card">'+linkList(picked)+'</div><p class="small">Only links I could check are drawn. Each company has more.</p>';
+
+ h+='<h3 class="sec"><i>2</i>How the words fit inside each other</h3>';
+ h+='<div class="nest n1"><b>AI</b><span>Any computer system doing something that seems smart</span><div class="nest n2"><b>Machine learning</b><span>It learns from examples instead of fixed rules</span><div class="nest n3"><b>Deep learning</b><span>Learning with many-layer neural networks</span><div class="nest n4"><b>Large language models</b><span>GPT, Gemini, Claude, Grok, DeepSeek</span></div></div></div></div>';
+ h+='<div class="eq"><span>Model</span><i>+</i><span>app</span><i>=</i><strong>Chatbot</strong></div><div class="eq"><span>Model</span><i>+</i><span>tools</span><i>+</i><span>memory</span><i>+</i><span>a goal</span><i>=</i><strong>Agent</strong></div>';
+
+ h+='<h3 class="sec"><i>3</i>The road to AGI</h3><p class="small">AGI means artificial general intelligence: roughly, an AI that can do most work as well as people.</p>';
+ var road=[["Rules written by people","1950s on"],["Learns from data","1990s on"],["Deep learning and the transformer","2012 to 2017"],["Language models","2018 to 2023: GPT, Claude, Gemini, Grok, DeepSeek"],["Models that reason","2024 to 2025"],["Agents that do tasks","2025 to now"],["AGI","Claimed by some, not agreed"]];
+ h+='<ol class="road">'+road.map(function(r,i){return '<li class="'+(i===5?"here":i===6?"goal":"")+'"><b>'+e(r[0])+'</b><span>'+e(r[1])+'</span>'+(i===5?'<em>We are here</em>':'')+'</li>'}).join("")+'</ol>';
+ h+='<div class="card"><h5>Is it here already?</h5><p><b>OpenAI:</b> at the GPT-6 Astra launch (September 2026), its president said it is "not unreasonable to feel that we are now in the AGI era". The company stopped short of a formal declaration.</p><p><b>Nvidia\'s chief:</b> posted that AGI has arrived, without a definition.</p><p><b>Doubters:</b> ARC Prize said it is not claiming Astra is AGI. Researcher Gary Marcus rejected the Nvidia claim.</p><p class="small">There is no agreed test, so treat any "we have AGI" line as an opinion.</p><p class="small">Sources: <a href="https://gizmodo.com/openai-claims-were-in-the-agi-era-with-release-of-gpt-6-astra-2000807013" target="_blank" rel="noopener">Gizmodo</a>, <a href="https://securing.ai/gpt-6-astra-agi/" target="_blank" rel="noopener">Securing.ai</a></p></div>';
+ h+='<details><summary>Sources for the links</summary><ul>'+[["Wikipedia: OpenAI","https://en.wikipedia.org/wiki/OpenAI"],["Wikipedia: Anthropic","https://en.wikipedia.org/wiki/Anthropic"],["Wikipedia: SpaceXAI","https://en.wikipedia.org/wiki/SpaceXAI"],["Wikipedia: DeepSeek","https://en.wikipedia.org/wiki/DeepSeek"],["Wikipedia: OpenAI products","https://en.wikipedia.org/wiki/GPT_(OpenAI_model)"]].map(function(s){return '<li><a href="'+s[1]+'" target="_blank" rel="noopener">'+s[0]+'</a></li>'}).join("")+'</ul></details>';
+ return h;
+}
+
+var VIEWS={compare:compare,scores:scores,map:map,jobs:jobs};
+function hash(){try{history.replaceState(null,"","#"+(view==="explore"?co:view))}catch(x){}}
+function render(){
+ if(view!=="explore")tint({color:"#161d29",bg:"#eceef2",line:"#d0d5de"});
+ main.innerHTML=view==="explore"?explore():VIEWS[view]();
+ [].forEach.call(document.querySelectorAll(".seg button"),function(b){b.setAttribute("aria-selected",b.getAttribute("data-v")===view)});
+}
+function top(){var n=document.querySelector("nav");if(window.scrollY>n.offsetTop)window.scrollTo(0,n.offsetTop)}
+function route(){var h=location.hash.slice(1);if(C.hasOwnProperty(h)){view="explore";co=h}else if(VIEWS.hasOwnProperty(h))view=h}
+document.querySelector(".seg").addEventListener("click",function(ev){var b=ev.target.closest("button");if(!b)return;view=b.getAttribute("data-v");hash();render();top()});
+main.addEventListener("change",function(ev){if(ev.target.id==="co"){co=ev.target.value;hash();render()}});
+main.addEventListener("click",function(ev){
+ var n=ev.target.closest("g.n");if(n){var id=n.getAttribute("data-n");picked=picked===id?"":id;render();return}
+ var b=ev.target.closest("button,.win");if(!b)return;
+ if(b.hasAttribute("data-s")){var c=document.getElementById("sc"+b.getAttribute("data-s"));if(c)c.scrollIntoView({behavior:"smooth"})}
+ else if(b.hasAttribute("data-all")){picked="";render()}
+ else if(b.hasAttribute("data-j")){var t=document.getElementById(b.getAttribute("data-j"));if(t)t.scrollIntoView({behavior:"smooth"})}
+ else if(b.hasAttribute("data-cat")){cat=b.getAttribute("data-cat");render()}
+ else if(b.hasAttribute("data-co")){co=b.getAttribute("data-co");view="explore";hash();render();window.scrollTo(0,0)}
+});
+window.addEventListener("hashchange",function(){route();render()});
+route();render();
+})();
+</script>
+<script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(function(){})</script>
+</body>
+</html>
